@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมเปิดแผ่นป้ายเศษส่วน ป.5</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        /* ส่วนแสดงคะแนน */
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .team-card {
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            min-width: 130px;
+            border-top: 5px solid #34495e;
+        }
+        .team-a { border-top-color: #e74c3c; }
+        .team-b { border-top-color: #3498db; }
+        .team-c { border-top-color: #2ecc71; }
+        .team-name { font-size: 1.2em; font-weight: bold; }
+        .score { font-size: 2em; font-weight: bold; margin: 5px 0; }
+        .btn-score {
+            padding: 5px 10px;
+            margin: 2px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #34495e;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        /* ตารางแผ่นป้าย */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #2c3e50;
+            color: #ffffff;
+            padding: 25px 0;
+            font-size: 1.6em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .card.opened {
+            background: #bdc3c7 !important;
+            color: #7f8c8d;
+            cursor: default;
+        }
+        /* หน้าต่างแจ้งเตือน */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .modal-type {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        .type-math { background: #ffeaa7; color: #d63031; }
+        .type-wild { background: #fab1a0; color: #e17055; }
+        .type-action { background: #81ecec; color: #00cec9; }
+        .modal-body {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .modal-ans {
+            font-size: 1.5em;
+            color: #27ae60;
+            margin-bottom: 20px;
+            display: none;
+            background: #e8f8f5;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .btn-action {
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        .btn-ans { background: #9b59b6; color: white; }
+        .btn-close { background: #2c3e50; color: white; }
+    </style>
+</head>
+<body>
+
+    <h1>🏴‍☠️ เกมเปิดแผ่นป้ายเศษส่วน ป.5 🏴‍☠️</h1>
+    
+    <!-- ส่วนควบคุมคะแนนของ 3 ทีม -->
+    <div class="scoreboard">
+        <div class="team-card team-a">
+            <div class="team-name" style="color: #e74c3c;">ทีม A</div>
+            <div class="score" id="score-a">100</div>
+            <div>
+                <button class="btn-score" onclick="changeScore('a', -50)">-50</button>
+                <button class="btn-score" onclick="changeScore('a', 50)">+50</button>
+                <button class="btn-score" onclick="changeScore('a', 100)">+100</button>
+            </div>
+        </div>
+        <div class="team-card team-b">
+            <div class="team-name" style="color: #3498db;">ทีม B</div>
+            <div class="score" id="score-b">100</div>
+            <div>
+                <button class="btn-score" onclick="changeScore('b', -50)">-50</button>
+                <button class="btn-score" onclick="changeScore('b', 50)">+50</button>
+                <button class="btn-score" onclick="changeScore('b', 100)">+100</button>
+            </div>
+        </div>
+        <div class="team-card team-c">
+            <div class="team-name" style="color: #2ecc71;">ทีม C</div>
+            <div class="score" id="score-c">100</div>
+            <div>
+                <button class="btn-score" onclick="changeScore('c', -50)">-50</button>
+                <button class="btn-score" onclick="changeScore('c', 50)">+50</button>
+                <button class="btn-score" onclick="changeScore('c', 100)">+100</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กระดานแผ่นป้าย 35 ช่อง -->
+    <div class="grid-container">
+        <!-- แผ่นป้ายถูกสลับตำแหน่งแบบ Manual ไว้ให้ในตัวโค้ดแล้ว เปิดอันไหนก็ลุ้นสนุกแน่นอน -->
+        <div class="card" id="card-0" onclick="openCard(0)">1</div>
+        <div class="card" id="card-1" onclick="openCard(1)">2</div>
+        <div class="card" id="card-2" onclick="openCard(2)">3</div>
+        <div class="card" id="card-3" onclick="openCard(3)">4</div>
+        <div class="card" id="card-4" onclick="openCard(4)">5</div>
+        <div class="card" id="card-5" onclick="openCard(5)">6</div>
+        <div class="card" id="card-6" onclick="openCard(6)">7</div>
+        <div class="card" id="card-7" onclick="openCard(7)">8</div>
+        <div class="card" id="card-8" onclick="openCard(😎">9</div>
+        <div class="card" id="card-9" onclick="openCard(9)">10</div>
+        <div class="card" id="card-10" onclick="openCard(10)">11</div>
+        <div class="card" id="card-11" onclick="openCard(11)">12</div>
+        <div class="card" id="card-12" onclick="openCard(12)">13</div>
+        <div class="card" id="card-13" onclick="openCard(13)">14</div>
+        <div class="card" id="card-14" onclick="openCard(14)">15</div>
+        <div class="card" id="card-15" onclick="openCard(15)">16</div>
+        <div class="card" id="card-16" onclick="openCard(16)">17</div>
+        <div class="card" id="card-17" onclick="openCard(17)">18</div>
+        <div class="card" id="card-18" onclick="openCard(18)">19</div>
+        <div class="card" id="card-19" onclick="openCard(19)">20</div>
+        <div class="card" id="card-20" onclick="openCard(20)">21</div>
+        <div class="card" id="card-21" onclick="openCard(21)">22</div>
+        <div class="card" id="card-22" onclick="openCard(22)">23</div>
+        <div class="card" id="card-23" onclick="openCard(23)">24</div>
+        <div class="card" id="card-24" onclick="openCard(24)">25</div>
+        <div class="card" id="card-25" onclick="openCard(25)">26</div>
+        <div class="card" id="card-26" onclick="openCard(26)">27</div>
+        <div class="card" id="card-27" onclick="openCard(27)">28</div>
+        <div class="card" id="card-28" onclick="openCard(28)">29</div>
+        <div class="card" id="card-29" onclick="openCard(29)">30</div>
+        <div class="card" id="card-30" onclick="openCard(30)">31</div>
+        <div class="card" id="card-31" onclick="openCard(31)">32</div>
+        <div class="card" id="card-32" onclick="openCard(32)">33</div>
+        <div class="card" id="card-33" onclick="openCard(33)">34</div>
+        <div class="card" id="card-34" onclick="openCard(34)">35</div>
+    </div>
+
+    <!-- ส่วนป๊อปอัปแสดงผล -->
+    <div class="modal" id="card-modal">
+        <div class="modal-content">
+            <div class="modal-type" id="modal-type">ประเภท</div>
+            <div class="modal-body" id="modal-body">เนื้อหาโจทย์</div>
+            <div class="modal-ans" id="modal-ans">เฉลย: </div>
+            <div>
+                <button class="btn-action btn-ans" id="btn-show-ans" onclick="showAnswer()">ดูเฉลย</button>
+                <button class="btn-action btn-close" onclick="closeModal()">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ชุดข้อมูลที่มีการคละตำแหน่งด้วยมือเรียบร้อยแล้ว ป้องกันระบบสุ่มเอ๋อในเบราว์เซอร์เก่า
+        var gameItems = [
+            { type: 'math', content: '4/5 หารด้วย 2 = ?', ans: '2/5' },
+            { type: 'wild', content: '💥 ป่วน: ระเบิดสลับแต้ม!<br><small>(สลับคะแนนตัวเองกับทีมไหนก็ได้ 1 ทีม)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '6/7 หารด้วย 3 = ?', ans: '2/7' },
+            { type: 'action', content: '🕺 คำสั่ง: ร้องเพลงช้าง!<br><small>พร้อมทำท่าประกอบ 10 วินาที (สำเร็จรับ 50 คะแนน)</small>', ans: 'ครูตัดสิน' },
+            { type: 'math', content: '8/9 หารด้วย 4 = ?', ans: '2/9' },
+            { type: 'math', content: '3/10 หารด้วย 6 = ?', ans: '1/20' },
+            { type: 'wild', content: '🎁 ช่วย: กล่องของขวัญ!<br><small>(รับคะแนนฟรีๆ +100 คะแนน)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '5/12 หารด้วย 10 = ?', ans: '1/24' },
+            { type: 'math', content: '4 หารด้วย 1/2 = ?', ans: '8' },
+            { type: 'action', content: '🦎 คำสั่ง: เลียนเสียงสัตว์!<br><small>ทำเสียงสัตว์ 3 ชนิดพร้อมกัน (สำเร็จรับ 50 คะแนน)</small>', ans: 'ครูตัดสิน' },
+            { type: 'math', content: '6 หารด้วย 2/3 = ?', ans: '9' },
+            { type: 'wild', content: '🧛 ป่วน: แวมไพร์ดูดเลือด!<br><small>(ขโมยคะแนนจากทีมอื่น 50 คะแนน มาให้ทีมตัวเอง)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '5 หารด้วย 5/8 = ?', ans: '8' },
+            { type: 'math', content: '9 หารด้วย 3/4 = ?', ans: '12' },
+            { type: 'wild', content: '🛡️ ช่วย: โล่ป้องกัน!<br><small>(ใช้บล็อกเวลาโดนทีมอื่นแกล้งได้ 1 ครั้ง)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '12 หารด้วย 4/5 = ?', ans: '15' },
+            { type: 'wild', content: '🧟 ป่วน: ผีซอมบี้!<br><small>(คะแนนของทีมลดลงเหลือครึ่งหนึ่งทันที)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '1/3 หารด้วย 1/6 = ?', ans: '2' },
+            { type: 'action', content: '💪 คำสั่ง: ประชันความนิ่ง!<br><small>ยืนทรงตัวขาเดียวห้ามขยับ 15 วินาที (สำเร็จรับ 50 คะแนน)</small>', ans: 'ครูตัดสิน' },
+            { type: 'math', content: '2/5 หารด้วย 3/10 = ?', ans: '1 เศษ 1 ส่วน 3 (หรือ 4/3)' },
+            { type: 'math', content: '3/4 หารด้วย 1/2 = ?', ans: '1 เศษ 1 ส่วน 2 (หรือ 3/2)' },
+            { type: 'wild', content: '🧙 ป่วน: คำสาปใบ้!<br><small>(รอบหน้าห้ามพูดคุยกัน ใช้ภาษากายเท่านั้น)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '4/7 หารด้วย 2/5 = ?', ans: '1 เศษ 3 ส่วน 14 (หรือ 17/14)' },
+            { type: 'math', content: '5/6 หารด้วย 5/9 = ?', ans: '1 เศษ 1 ส่วน 2 (หรือ 3/2)' },
+            { type: 'wild', content: '💰 ช่วย: คูณสองสำรองไว้!<br><small>(ถ้าตอบโจทย์ข้อถัดไปถูก คะแนนจะได้ x2)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '1 เศษ 1 ส่วน 2 หารด้วย 3/4 = ?', ans: '2' },
+            { type: 'action', content: '🤣 คำสั่ง: ดวลความฮา!<br><small>ทำหน้าตลกให้เพื่อนขำภายใน 5 วินาที (สำเร็จรับ 50 คะแนน)</small>', ans: 'ครูตัดสิน' },
+            { type: 'math', content: '2 เศษ 2 ส่วน 3 หารด้วย 4 = ?', ans: '2/3' },
+            { type: 'wild', content: '💸 ป่วน: ภาษีสังคม!<br><small>(แบ่งคะแนนให้ทีมที่น้อยที่สุด 50 คะแนน)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '7/8 หารด้วย 1 เศษ 3 ส่วน 4 = ?', ans: '1/2' },
+            { type: 'wild', content: '🕶️ ช่วย: สายลับส่องป้าย!<br><small>(คุณครูแอบบอกใบ้หลังป้ายอื่นให้ 1 ป้าย)</small>', ans: 'เอฟเฟกต์พิเศษ' },
+            { type: 'math', content: '3 เศษ 1 ส่วน 3 หารด้วย 5/6 = ?', ans: '4' },
+            { type: 'action', content: '🤝 คำสั่ง: สามัคคีชุมนุม!<br><small>จับมือกันแล้วลุกนั่ง 3 ครั้งพร้อมกัน (สำเร็จรับ 50 คะแนน)</small>', ans: 'ครูตัดสิน' },
+            { type: 'math', content: '2 เศษ 1 ส่วน 4 หารด้วย 1 เศษ 1 ส่วน 2 = ?', ans: '1 เศษ 1 ส่วน 2 (หรือ 3/2)' },
+            { type: 'wild', content: '📉 ป่วน: ล้มละลาย!<br><small>(คะแนนกลายเป็น 0 ทันที!)</small>', ans: 'เอฟเฟกต์พิเศษ' }
+        ];
+
+        var scores = { a: 100, b: 100, c: 100 };
+
+        function changeScore(team, amount) {
+            scores[team] += amount;
+            if (scores[team] < 0) scores[team] = 0;
+            document.getElementById('score-' + team).innerText = scores[team];
+        }
+
+        function openCard(index) {
+            var cardEl = document.getElementById('card-' + index);
+            if (!cardEl || cardEl.className.indexOf('opened') !== -1) return;
+
+            cardEl.className = 'card opened';
+            cardEl.innerText = '❌';
+
+            var item = gameItems[index];
+            var modal = document.getElementById('card-modal');
+            var typeEl = document.getElementById('modal-type');
+            var bodyEl = document.getElementById('modal-body');
+            var ansEl = document.getElementById('modal-ans');
+            var btnAns = document.getElementById('btn-show-ans');
+
+            ansEl.style.display = 'none';
+
+            if (item.type === 'math') {
+                typeEl.className = 'modal-type type-math';
+                typeEl.innerText = '✏️ โจทย์คณิตศาสตร์ (+100 คะแนน)';
+                btnAns.style.display = 'inline-block';
+            } else if (item.type === 'wild') {
+                typeEl.className = 'modal-type type-wild';
+                typeEl.innerText = '😈 ป้ายตัวช่วย / ตัวป่วน!';
+                btnAns.style.display = 'none';
+            } else {
+                typeEl.className = 'modal-type type-action';
+                typeEl.innerText = '🎬 ป้ายคำสั่งทำกิจกรรม (+50 คะแนน)';
+                btnAns.style.display = 'inline-block';
+            }
+
+            bodyEl.innerHTML = item.content;
+            ansEl.innerText = 'เฉลย: ' + item.ans;
+            modal.style.display = 'flex';
+        }
+
+        function showAnswer() {
+            document.getElementById('modal-ans').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('card-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
